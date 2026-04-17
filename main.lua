@@ -5,133 +5,53 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Player = Players.LocalPlayer
-local Character = Player.Character or Player.CharacterAdded:Wait()
 local Camera = Workspace.CurrentCamera
 
 -- ==============================================
--- // CRIAR BOTÃO VERDE NEON
+-- GUI
 -- ==============================================
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "MG_Menu"
-ScreenGui.Parent = game:GetService("CoreGui")
+local ScreenGui = Instance.new("ScreenGui", game:GetService("CoreGui"))
 
-local Btn = Instance.new("TextButton")
-Btn.Size = UDim2.new(0, 60, 0, 60)
-Btn.Position = UDim2.new(0, 20, 0.5, 0)
-Btn.BackgroundColor3 = Color3.new(0, 0, 0)
-Btn.BackgroundTransparency = 0.2
-Btn.BorderSizePixel = 2
-Btn.BorderColor3 = Color3.new(0, 1, 0) -- VERDE NEON
+-- BOTÃO
+local Btn = Instance.new("TextButton", ScreenGui)
+Btn.Size = UDim2.new(0,60,0,60)
+Btn.Position = UDim2.new(0,20,0.5,0)
 Btn.Text = "MG"
-Btn.TextColor3 = Color3.new(0, 1, 0)
-Btn.Font = Enum.Font.GothamBold
-Btn.TextSize = 20
-Btn.Parent = ScreenGui
+Btn.BackgroundColor3 = Color3.new(0,0,0)
+Btn.BorderColor3 = Color3.new(0,1,0)
+Btn.TextColor3 = Color3.new(0,1,0)
+Instance.new("UICorner", Btn).CornerRadius = UDim.new(1,0)
 
-local UICorner = Instance.new("UICorner")
-UICorner.CornerRadius = UDim.new(1, 0)
-UICorner.Parent = Btn
-
--- ==============================================
--- // CRIAR MENU
--- ==============================================
-local Menu = Instance.new("Frame")
-Menu.Size = UDim2.new(0, 250, 0, 300)
-Menu.Position = UDim2.new(0, 90, 0.5, -150)
-Menu.BackgroundColor3 = Color3.new(0.05, 0.05, 0.05)
-Menu.BorderSizePixel = 2
-Menu.BorderColor3 = Color3.new(0, 1, 0)
+-- MENU
+local Menu = Instance.new("Frame", ScreenGui)
+Menu.Size = UDim2.new(0,650,0,320)
+Menu.Position = UDim2.new(0.5,-325,0.5,-160)
+Menu.BackgroundColor3 = Color3.new(0.05,0.05,0.05)
+Menu.BorderColor3 = Color3.new(0,1,0)
 Menu.Visible = false
-Menu.Parent = ScreenGui
+Instance.new("UICorner", Menu)
 
-local MenuCorner = Instance.new("UICorner")
-MenuCorner.CornerRadius = UDim.new(0, 8)
-MenuCorner.Parent = Menu
+-- DRAG MENU
+local dragging, dragInput, startPos, startFramePos
 
--- ==============================================
--- // FUNÇÃO CRIAR BOTÃO
--- ==============================================
-local Y = 20
-local function AddButton(nome, func)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0.9, 0, 0, 40)
-    btn.Position = UDim2.new(0.05, 0, 0, Y)
-    btn.BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)
-    btn.BorderSizePixel = 1
-    btn.BorderColor3 = Color3.new(0, 1, 0)
-    btn.Text = nome
-    btn.TextColor3 = Color3.new(1, 1, 1)
-    btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 14
-    btn.Parent = Menu
-    
-    local estado = false
-    btn.MouseButton1Click:Connect(function()
-        estado = not estado
-        btn.BackgroundColor3 = estado and Color3.new(0, 0.5, 0) or Color3.new(0.1, 0.1, 0.1)
-        func(estado)
-    end)
-    
-    Y = Y + 50
-end
-
--- ==============================================
--- // ESTADOS
--- ==============================================
-local ESP_ON = false
-local AIMBOT_ON = false
-local FARM_ON = false
-
--- ==============================================
--- // DETECTAR FUNÇÃO
--- ==============================================
-local function GetRole(plr)
-    if not plr.Character then return "Player" end
-    for _, v in pairs(plr.Backpack:GetChildren()) do
-        if v.Name:lower():find("knife") then return "Murder" end
-        if v.Name:lower():find("gun") then return "Sheriff" end
+Menu.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        startPos = input.Position
+        startFramePos = Menu.Position
     end
-    for _, v in pairs(plr.Character:GetChildren()) do
-        if v.Name:lower():find("knife") then return "Murder" end
-        if v.Name:lower():find("gun") then return "Sheriff" end
-    end
-    return "Player"
-end
-
--- ==============================================
--- // ESP
--- ==============================================
-local function ApplyESP(plr, cor)
-    if plr == Player or not plr.Character then return end
-    local hl = plr.Character:FindFirstChild("HL") or Instance.new("Highlight")
-    hl.Name = "HL"
-    hl.FillColor = cor
-    hl.OutlineColor = cor
-    hl.Parent = plr.Character
-    hl.Enabled = ESP_ON
-end
-
--- ==============================================
-// ADICIONAR OPÇÕES
--- ==============================================
-AddButton("ESP COLORIDO", function(v) ESP_ON = v end)
-AddButton("AIMBOT MURDER", function(v) AIMBOT_ON = v end)
-AddButton("AUTO FARM", function(v) FARM_ON = v end)
-
--- ==============================================
--- // ARRASTAR BOTÃO
--- ==============================================
-local dragging = false
-local startPos
-
-Btn.MouseButton1Down:Connect(function()
-    dragging = true
-    startPos = UserInputService:GetMouseLocation() - Btn.Position
 end)
 
-UserInputService.InputChanged:Connect(function()
-    if dragging then
-        Btn.Position = UDim2.new(0, UserInputService:GetMouseLocation().X - startPos.X, 0, UserInputService:GetMouseLocation().Y - startPos.Y)
+Menu.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - startPos
+        Menu.Position = UDim2.new(startFramePos.X.Scale, startFramePos.X.Offset + delta.X, startFramePos.Y.Scale, startFramePos.Y.Offset + delta.Y)
     end
 end)
 
@@ -141,66 +61,135 @@ UserInputService.InputEnded:Connect(function(input)
     end
 end)
 
--- ABRIR/FECHAR MENU
 Btn.MouseButton1Click:Connect(function()
     Menu.Visible = not Menu.Visible
 end)
 
 -- ==============================================
--- // LOOPS PRINCIPAIS
+-- VAR
+-- ==============================================
+local ESP_ON = false
+local AIMBOT_ON = false
+local FARM_ON = false
+local FOV_RADIUS = 120
+
+-- ==============================================
+-- FOV CÍRCULO
+-- ==============================================
+local FOV = Drawing.new("Circle")
+FOV.Visible = false
+FOV.Radius = FOV_RADIUS
+FOV.Color = Color3.fromRGB(0,255,0)
+FOV.Thickness = 2
+FOV.Filled = false
+
+-- ==============================================
+-- ROLE
+-- ==============================================
+local function GetRole(plr)
+    if not plr.Character then return "Player" end
+    for _,v in pairs(plr.Character:GetChildren()) do
+        if v:IsA("Tool") then
+            if v.Name:lower():find("knife") then return "Murder" end
+            if v.Name:lower():find("gun") then return "Sheriff" end
+        end
+    end
+    return "Player"
+end
+
+-- ==============================================
+-- BOTÕES
+-- ==============================================
+local Y = 20
+local function AddToggle(nome, func)
+    local b = Instance.new("TextButton", Menu)
+    b.Size = UDim2.new(0.9,0,0,40)
+    b.Position = UDim2.new(0.05,0,0,Y)
+    b.Text = nome
+    
+    local state = false
+    b.MouseButton1Click:Connect(function()
+        state = not state
+        b.BackgroundColor3 = state and Color3.new(0,0.5,0) or Color3.new(0.1,0.1,0.1)
+        func(state)
+    end)
+    
+    Y = Y + 50
+end
+
+AddToggle("ESP PRO", function(v) ESP_ON = v end)
+AddToggle("Aimbot FOV", function(v) 
+    AIMBOT_ON = v
+    FOV.Visible = v
+end)
+AddToggle("Auto Farm", function(v) FARM_ON = v end)
+
+-- ==============================================
+-- LOOP
 -- ==============================================
 RunService.RenderStepped:Connect(function()
+
+    -- FOV SEGUE MOUSE
+    FOV.Position = Vector2.new(Mouse.X, Mouse.Y)
+
     -- ESP
-    if ESP_ON then
-        for _, plr in pairs(Players:GetPlayers()) do
-            if plr ~= Player and plr.Character then
+    for _,plr in pairs(Players:GetPlayers()) do
+        if plr ~= Player and plr.Character and plr.Character:FindFirstChild("Head") then
+            local hl = plr.Character:FindFirstChild("HL")
+
+            if ESP_ON then
+                if not hl then
+                    hl = Instance.new("Highlight", plr.Character)
+                    hl.Name = "HL"
+                end
+
                 local role = GetRole(plr)
                 if role == "Murder" then
-                    ApplyESP(plr, Color3.new(1,0,0))
+                    hl.FillColor = Color3.new(1,0,0)
                 elseif role == "Sheriff" then
-                    ApplyESP(plr, Color3.new(0,0.5,1))
+                    hl.FillColor = Color3.new(0,0,1)
                 else
-                    ApplyESP(plr, Color3.new(0,1,0))
+                    hl.FillColor = Color3.new(0,1,0)
                 end
+            else
+                if hl then hl:Destroy() end
             end
         end
     end
-    
+
     -- AIMBOT
     if AIMBOT_ON then
-        local target = nil
-        local dist = math.huge
-        for _, plr in pairs(Players:GetPlayers()) do
+        local closest, dist = nil, FOV_RADIUS
+
+        for _,plr in pairs(Players:GetPlayers()) do
             if plr ~= Player and plr.Character and plr.Character:FindFirstChild("Head") then
-                if GetRole(plr) == "Murder" then
-                    local mag = (Character.HumanoidRootPart.Position - plr.Character.HumanoidRootPart.Position).Magnitude
-                    if mag < dist then dist = mag target = plr end
+                local pos, visible = Camera:WorldToViewportPoint(plr.Character.Head.Position)
+                if visible then
+                    local mag = (Vector2.new(pos.X, pos.Y) - Vector2.new(Mouse.X, Mouse.Y)).Magnitude
+                    if mag < dist and GetRole(plr) == "Murder" then
+                        dist = mag
+                        closest = plr
+                    end
                 end
             end
         end
-        if target and target.Character.Head then
-            Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Character.Head.Position)
+
+        if closest then
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, closest.Character.Head.Position)
         end
     end
 end)
 
 -- AUTO FARM
 RunService.Heartbeat:Connect(function()
-    if FARM_ON and Character and Character:FindFirstChild("HumanoidRootPart") then
-        local hrp = Character.HumanoidRootPart
-        for _, v in pairs(Workspace:GetDescendants()) do
-            if v:IsA("BasePart") then
-                if v.Name:lower():find("coin") or v.Name:lower():find("box") then
-                    if (hrp.Position - v.Position).Magnitude < 15 then
-                        local old = hrp.CFrame
-                        hrp.CFrame = CFrame.new(v.Position)
-                        task.wait()
-                        hrp.CFrame = old
-                    end
-                end
+    if FARM_ON then
+        for _,v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("BasePart") and v.Name:lower():find("coin") then
+                Player.Character.HumanoidRootPart.CFrame = v.CFrame
+                task.wait()
             end
         end
     end
 end)
 
-print("✅ MG SCRIPT LIGADO!")
+print("🔥 MG ULTRA ATIVO")
